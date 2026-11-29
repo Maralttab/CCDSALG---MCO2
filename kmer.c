@@ -18,3 +18,21 @@ HashTable *kmer_distribution(const char *dna, size_t n, size_t k, HashFn hash)
     
     return ht;
 }
+
+BST *kmer_distribution_bst(const char *dna, size_t n, size_t k)
+{
+    if (k < 1 || k > n) return NULL;          // no k-mers to count
+
+    BST *bst = bst_create(k);
+    if (!bst) return NULL;
+
+    for (size_t i = 0; i + k <= n; i++)       // n - k + 1 windows
+    {
+        if (bst_insert(bst, dna + i) != 0) {
+            bst_destroy(bst);
+            return NULL;
+        }
+    }
+
+    return bst;
+}

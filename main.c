@@ -48,6 +48,12 @@ static void run_demo(void)
     printf("6-mer distribution of %s:\n", dna);
     ht_foreach(ht, print_entry, NULL);
     ht_destroy(ht);
+
+    BST *bst = kmer_distribution_bst(dna, strlen(dna), 6);
+    if (!bst) { fprintf(stderr, "BST demo failed\n"); return; }
+    printf("\n6-mer distribution of %s (BST - sorted):\n", dna);
+    bst_foreach(bst, print_entry, NULL);
+    bst_destroy(bst);
 }
 
 
@@ -114,6 +120,35 @@ static void run_bench(void)
 
                 printf("%-9zu %-3zu %-6s %-9.3f %-11zu %-10zu\n", lengths[a], ks[b], fns[c].name, 1000.0 * total / REPS, collisions, distinct);
             }
+            
+            {
+                double total = 0.0;
+                size_t distinct = 0;
+
+                for (int r = 0; r < REPS; r++)
+                {
+                    double t0 = now_seconds();
+                    BST *bst = kmer_distribution_bst(dna, lengths[a], ks[b]);
+                    double t1 = now_seconds();
+                    if (!bst)
+                    {
+                        fprintf(stderr, "BST failed\n");
+                        free(dna);
+                        return;
+                    }
+
+                    size_t sum = 0;
+                    bst_foreach(bst, sum_counts, &sum);
+                    if (sum != lengths[a] - ks[b] + 1)
+                        fprintf(stderr, "WARNING: BST count mismatch\n");
+
+                    total += t1 - t0;
+                    distinct = bst->distinct;
+                    bst_destroy(bst);
+                }
+
+                printf("%-9zu %-3zu %-8s %-9.3f %-11s %-10zu\n",
+                       lengths[a], ks[b], "bst", 1000.0 * total / REPS, "N/A", distinct);
         }
 
         free(dna);
