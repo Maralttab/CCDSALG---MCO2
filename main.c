@@ -147,8 +147,9 @@ static void run_bench(void)
                     bst_destroy(bst);
                 }
 
-                printf("%-9zu %-3zu %-8s %-9.3f %-11s %-10zu\n",
+                printf("%-9zu %-3zu %-6s %-9.3f %-11s %-10zu\n",
                        lengths[a], ks[b], "bst", 1000.0 * total / REPS, "N/A", distinct);
+            }     
         }
 
         free(dna);
